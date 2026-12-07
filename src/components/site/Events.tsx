@@ -51,16 +51,16 @@ export function Events() {
           {events.map((e) => (
             <article
               key={e.title}
-              className="reveal group overflow-hidden rounded-[2rem] border border-border bg-card transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_28px_60px_-28px_rgba(28,23,16,0.4)]"
+              className="reveal group overflow-hidden rounded-none border border-border bg-card transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_28px_60px_-28px_rgba(28,23,16,0.4)]"
             >
-              <div className="relative h-52 overflow-hidden">
+              <div className="relative h-52 overflow-hidden rounded-none">
                 <img
                   src={e.image}
                   alt={e.title}
                   width={1408}
                   height={912}
                   loading="lazy"
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  className="h-full w-full object-cover rounded-none transition-transform duration-500 group-hover:scale-105"
                 />
                 <div className="absolute top-4 left-4 grid size-16 place-items-center rounded-2xl bg-primary text-center text-white shadow-lg">
                   <span className="font-display text-2xl leading-none font-bold">{e.day}</span>

@@ -111,14 +111,14 @@ export default function Initiatives() {
                   <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
                     {/* Image Column */}
                     <div
-                      className={`relative overflow-hidden rounded-3xl h-[340px] sm:h-[420px] lg:h-[460px] w-full shadow-xl lg:col-span-6 ${
+                      className={`relative overflow-hidden rounded-none h-[340px] sm:h-[420px] lg:h-[460px] w-full shadow-xl lg:col-span-6 ${
                         isEven ? "lg:order-2" : ""
                       }`}
                     >
                       <img
                         src={item.image}
                         alt={item.title}
-                        className="h-full w-full object-cover transition-transform duration-700 hover:scale-105"
+                        className="h-full w-full object-cover rounded-none transition-transform duration-700 hover:scale-105"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
                       <span className="absolute bottom-5 left-5 rounded-full bg-amber-500/95 px-4 py-1.5 text-xs font-bold text-white shadow-md">

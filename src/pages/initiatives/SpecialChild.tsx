@@ -36,11 +36,11 @@ export default function SpecialChild() {
         <section className="py-16 sm:py-20 lg:py-24 bg-[#faf7f2]">
           <div className="mx-auto max-w-6xl px-6 lg:px-8">
             <div className="grid items-center gap-12 lg:grid-cols-2">
-              <div className="relative overflow-hidden rounded-3xl shadow-xl">
+              <div className="relative overflow-hidden rounded-none shadow-xl">
                 <img
                   src={cardSpecialChild}
                   alt="Special Child Care"
-                  className="h-full w-full object-cover"
+                  className="h-full w-full object-cover rounded-none"
                 />
               </div>
 

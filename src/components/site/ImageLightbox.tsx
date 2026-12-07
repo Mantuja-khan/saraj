@@ -2,7 +2,6 @@ import { useEffect } from "react";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
 
 export interface LightboxImage {
-  id: string;
   src: string;
   alt: string;
   category?: string;
@@ -12,112 +11,97 @@ interface ImageLightboxProps {
   images: LightboxImage[];
   currentIndex: number | null;
   onClose: () => void;
-  onChangeIndex?: (index: number) => void;
+  onNavigate?: (index: number) => void;
 }
 
 export function ImageLightbox({
   images,
   currentIndex,
   onClose,
-  onChangeIndex,
+  onNavigate,
 }: ImageLightboxProps) {
   const isOpen = currentIndex !== null && currentIndex >= 0 && currentIndex < images.length;
-  const currentImage = isOpen ? images[currentIndex] : null;
-  const hasMultiple = images.length > 1 && Boolean(onChangeIndex);
+  const current = isOpen ? images[currentIndex] : null;
 
   useEffect(() => {
     if (!isOpen) return;
 
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         onClose();
-      } else if (hasMultiple && onChangeIndex && currentIndex !== null) {
-        if (e.key === "ArrowRight") {
-          onChangeIndex((currentIndex + 1) % images.length);
-        } else if (e.key === "ArrowLeft") {
-          onChangeIndex((currentIndex - 1 + images.length) % images.length);
-        }
+      } else if (e.key === "ArrowRight" && onNavigate && currentIndex !== null) {
+        onNavigate((currentIndex + 1) % images.length);
+      } else if (e.key === "ArrowLeft" && onNavigate && currentIndex !== null) {
+        onNavigate((currentIndex - 1 + images.length) % images.length);
       }
     };
 
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     window.addEventListener("keydown", handleKeyDown);
+
     return () => {
-      document.body.style.overflow = prevOverflow;
+      document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [isOpen, currentIndex, images.length, hasMultiple, onClose, onChangeIndex]);
+  }, [isOpen, currentIndex, images.length, onClose, onNavigate]);
 
-  if (!isOpen || !currentImage) return null;
+  if (!isOpen || !current) return null;
 
-  const handlePrev = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (onChangeIndex && currentIndex !== null) {
-      onChangeIndex((currentIndex - 1 + images.length) % images.length);
-    }
-  };
-
-  const handleNext = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (onChangeIndex && currentIndex !== null) {
-      onChangeIndex((currentIndex + 1) % images.length);
-    }
-  };
+  const hasMultiple = images.length > 1 && Boolean(onNavigate);
 
   return (
     <div
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-4 sm:p-6 backdrop-blur-sm animate-in fade-in duration-200"
       role="dialog"
       aria-modal="true"
-      aria-label={currentImage.alt}
+      aria-label={current.alt}
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 sm:p-6 backdrop-blur-sm animate-in fade-in duration-200"
     >
       {/* Close Button */}
       <button
         type="button"
-        onClick={(e) => {
-          e.stopPropagation();
-          onClose();
-        }}
+        onClick={onClose}
         aria-label="Close image popup"
-        className="fixed top-4 right-4 sm:top-6 sm:right-6 z-50 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-4 py-2 text-xs font-bold tracking-wider text-stone-900 shadow-xl transition-all hover:bg-amber-500 hover:text-white cursor-pointer"
+        className="fixed top-4 right-4 sm:top-6 sm:right-6 z-[110] inline-flex size-11 items-center justify-center rounded-full bg-white text-stone-900 shadow-xl transition-transform duration-200 hover:scale-110 hover:bg-amber-500 hover:text-white cursor-pointer"
       >
-        <X className="size-4" />
-        Close
+        <X className="size-6" />
       </button>
 
       {/* Previous Button */}
-      {hasMultiple && (
+      {hasMultiple && currentIndex !== null && onNavigate && (
         <button
           type="button"
-          onClick={handlePrev}
+          onClick={(e) => {
+            e.stopPropagation();
+            onNavigate((currentIndex - 1 + images.length) % images.length);
+          }}
           aria-label="Previous image"
-          className="fixed left-3 sm:left-6 top-1/2 -translate-y-1/2 z-50 grid size-10 sm:size-12 place-items-center rounded-full bg-white/15 text-white border border-white/25 backdrop-blur-md transition-all hover:bg-amber-500 hover:border-amber-500 cursor-pointer"
+          className="fixed left-3 sm:left-6 z-[110] inline-flex size-10 sm:size-12 items-center justify-center rounded-full bg-white/90 text-stone-900 shadow-lg transition-all hover:bg-amber-500 hover:text-white cursor-pointer"
         >
           <ChevronLeft className="size-6" />
         </button>
       )}
 
-      {/* Full Image Container (Natural aspect ratio, never cropped) */}
+      {/* Image Container - No Border Curves */}
       <div
+        className="relative max-h-[88vh] max-w-5xl w-full flex flex-col items-center justify-center"
         onClick={(e) => e.stopPropagation()}
-        className="relative flex max-h-[88vh] max-w-[92vw] flex-col items-center"
       >
         <img
-          src={currentImage.src}
-          alt={currentImage.alt}
-          className="max-h-[80vh] max-w-[90vw] w-auto h-auto rounded-lg object-contain shadow-2xl"
+          src={current.src}
+          alt={current.alt}
+          className="max-h-[82vh] w-auto max-w-full object-contain rounded-none shadow-2xl bg-black/40"
         />
 
-        {(currentImage.category || hasMultiple) && (
-          <div className="mt-3 flex items-center gap-3 rounded-full bg-black/60 px-4 py-1.5 text-xs font-semibold text-white/90 backdrop-blur-sm">
-            {currentImage.category && <span>{currentImage.category}</span>}
-            {currentImage.category && hasMultiple && <span className="text-white/40">•</span>}
+        {current.category && (
+          <div className="mt-3 flex items-center gap-3 text-center">
+            <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-white/90">
+              {current.category}
+            </span>
             {hasMultiple && currentIndex !== null && (
-              <span>
-                {currentIndex + 1} / {images.length}
+              <span className="text-xs text-white/60">
+                ({currentIndex + 1} / {images.length})
               </span>
             )}
           </div>
@@ -125,12 +109,15 @@ export function ImageLightbox({
       </div>
 
       {/* Next Button */}
-      {hasMultiple && (
+      {hasMultiple && currentIndex !== null && onNavigate && (
         <button
           type="button"
-          onClick={handleNext}
+          onClick={(e) => {
+            e.stopPropagation();
+            onNavigate((currentIndex + 1) % images.length);
+          }}
           aria-label="Next image"
-          className="fixed right-3 sm:right-6 top-1/2 -translate-y-1/2 z-50 grid size-10 sm:size-12 place-items-center rounded-full bg-white/15 text-white border border-white/25 backdrop-blur-md transition-all hover:bg-amber-500 hover:border-amber-500 cursor-pointer"
+          className="fixed right-3 sm:right-6 z-[110] inline-flex size-10 sm:size-12 items-center justify-center rounded-full bg-white/90 text-stone-900 shadow-lg transition-all hover:bg-amber-500 hover:text-white cursor-pointer"
         >
           <ChevronRight className="size-6" />
         </button>

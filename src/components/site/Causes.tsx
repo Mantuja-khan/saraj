@@ -59,16 +59,16 @@ export function Causes() {
             return (
               <article
                 key={c.title}
-                className="reveal group flex flex-col overflow-hidden rounded-[2rem] border border-border bg-card shadow-[0_10px_40px_-24px_rgba(28,23,16,0.25)] transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_28px_60px_-28px_rgba(28,23,16,0.4)]"
+                className="reveal group flex flex-col overflow-hidden rounded-none border border-border bg-card shadow-[0_10px_40px_-24px_rgba(28,23,16,0.25)] transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_28px_60px_-28px_rgba(28,23,16,0.4)]"
               >
-                <div className="relative h-60 overflow-hidden">
+                <div className="relative h-60 overflow-hidden rounded-none">
                   <img
                     src={c.image}
                     alt={c.title}
                     width={912}
                     height={1104}
                     loading="lazy"
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    className="h-full w-full object-cover rounded-none transition-transform duration-500 group-hover:scale-105"
                   />
                   <span className="absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-[11px] font-bold tracking-widest text-brand-dark uppercase">
                     <c.icon className="size-3.5 text-primary" />

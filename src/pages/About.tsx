@@ -54,11 +54,11 @@ export default function About() {
             <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
               {/* Image Side */}
               <div className="relative lg:col-span-5">
-                <div className="relative overflow-hidden rounded-3xl shadow-2xl border-4 border-white bg-transparent">
+                <div className="relative overflow-hidden rounded-none shadow-2xl border-4 border-white bg-transparent">
                   <img
                     src={aboutChildPortrait}
                     alt="Saraj Foundation Child"
-                    className="h-[420px] sm:h-[480px] w-full object-cover transition-transform duration-500 hover:scale-105"
+                    className="h-[420px] sm:h-[480px] w-full object-cover rounded-none transition-transform duration-500 hover:scale-105"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
                 </div>

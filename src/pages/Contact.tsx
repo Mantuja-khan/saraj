@@ -1,30 +1,20 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import { Navbar } from "@/components/site/Navbar";
 import { Footer } from "@/components/site/Footer";
-import { Mail, MapPin, Phone, Send, Clock, CheckCircle2 } from "lucide-react";
+import { Mail, MapPin, Phone, Clock, ExternalLink } from "lucide-react";
+
+const SARAJ_ADDRESS =
+  "TC - 524B/524C, CAPITALHIGH STREET, OPP. GANPATI PLAZA, BHIWADI, ALWAR (RAJ.) 301019";
+const GOOGLE_MAPS_QUERY = encodeURIComponent(
+  "Capital High Street, Opp. Ganpati Plaza, Bhiwadi, Alwar, Rajasthan 301019",
+);
+const GOOGLE_MAPS_EMBED_URL = `https://maps.google.com/maps?q=${GOOGLE_MAPS_QUERY}&t=&z=16&ie=UTF8&iwloc=&output=embed`;
+const GOOGLE_MAPS_LINK_URL = `https://www.google.com/maps/search/?api=1&query=${GOOGLE_MAPS_QUERY}`;
 
 export default function Contact() {
-  const [submitted, setSubmitted] = useState(false);
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    subject: "",
-    message: "",
-  });
-
   useEffect(() => {
     document.title = "Contact Us — Saraj Foundation";
   }, []);
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setSubmitted(true);
-    setTimeout(() => {
-      setSubmitted(false);
-      setFormData({ name: "", email: "", phone: "", subject: "", message: "" });
-    }, 4000);
-  };
 
   return (
     <div className="min-h-screen bg-white">
@@ -47,16 +37,16 @@ export default function Contact() {
             </h1>
 
             <p className="mt-6 text-lg leading-relaxed text-white/80 max-w-2xl mx-auto font-sans">
-              Have questions about donating, volunteering, or partnering with us? We'd love to hear
-              from you. Our team responds within 24 hours.
+              Have questions about donating, volunteering, or partnering with us? Visit our office
+              or reach out directly via phone or email.
             </p>
           </div>
         </section>
 
-        {/* Contact Info Cards + Form */}
+        {/* Contact Info Cards + Live Location Map */}
         <section className="bg-[#fbfbf9] py-16 sm:py-20 lg:py-24">
           <div className="mx-auto max-w-7xl px-6 lg:px-8">
-            <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
+            <div className="grid gap-12 lg:grid-cols-12 lg:gap-14 items-stretch">
               {/* Left Column: Contact Details */}
               <div className="lg:col-span-5 space-y-6">
                 <div>
@@ -77,12 +67,12 @@ export default function Contact() {
                       <h3 className="font-bold text-stone-900 text-sm uppercase">LOCATION</h3>
                       <p className="text-stone-700 text-xs sm:text-sm mt-1 leading-relaxed">
                         <a
-                          href="https://sarajfoundation.com/contact-us"
+                          href={GOOGLE_MAPS_LINK_URL}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="hover:text-amber-600 transition-colors"
                         >
-                          TC - 524B/524C, CAPITALHIGH STREET, OPP. GANPATI PLAZA, BHIWADI, ALWAR (RAJ.) 301019
+                          {SARAJ_ADDRESS}
                         </a>
                       </p>
                     </div>
@@ -136,108 +126,40 @@ export default function Contact() {
                 </div>
               </div>
 
-              {/* Right Column: Interactive Contact Form */}
-              <div className="lg:col-span-7">
-                <div className="rounded-3xl border border-stone-200 bg-white p-8 sm:p-10 shadow-lg">
-                  <h2 className="font-cursive text-3xl sm:text-4xl font-bold text-stone-900 text-center mb-2">
-                    Send Us a Message
-                  </h2>
-                  <p className="text-center text-stone-600 text-sm mb-8">
-                    We will get back to you with all details promptly.
-                  </p>
-
-                  {submitted ? (
-                    <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-8 text-center animate-in fade-in duration-300">
-                      <CheckCircle2 className="size-12 text-emerald-600 mx-auto mb-3" />
-                      <h3 className="text-lg font-bold text-emerald-900">Thank You!</h3>
-                      <p className="mt-1 text-sm text-emerald-700">
-                        Your message has been sent successfully. Our team will contact you shortly.
+              {/* Right Column: Saraj Foundation Live Map Address */}
+              <div className="lg:col-span-7 flex flex-col">
+                <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-lg">
+                  <div className="flex flex-wrap items-center justify-between gap-4 border-b border-stone-200 bg-white px-6 py-5">
+                    <div>
+                      <h2 className="font-display text-2xl font-bold text-stone-900">
+                        Saraj Foundation Live Map
+                      </h2>
+                      <p className="mt-1 text-xs sm:text-sm text-stone-600">
+                        {SARAJ_ADDRESS}
                       </p>
                     </div>
-                  ) : (
-                    <form onSubmit={handleSubmit} className="space-y-5">
-                      <div className="grid gap-5 sm:grid-cols-2">
-                        <div>
-                          <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-2">
-                            Full Name *
-                          </label>
-                          <input
-                            type="text"
-                            required
-                            value={formData.name}
-                            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                            placeholder="e.g. Rahul Sharma"
-                            className="w-full rounded-xl border border-stone-300 px-4 py-3 text-sm text-stone-900 outline-none transition focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
-                          />
-                        </div>
 
-                        <div>
-                          <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-2">
-                            Email Address *
-                          </label>
-                          <input
-                            type="email"
-                            required
-                            value={formData.email}
-                            onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                            placeholder="rahul@example.com"
-                            className="w-full rounded-xl border border-stone-300 px-4 py-3 text-sm text-stone-900 outline-none transition focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
-                          />
-                        </div>
-                      </div>
+                    <a
+                      href={GOOGLE_MAPS_LINK_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-primary !px-5 !py-2.5 text-xs font-bold shrink-0"
+                    >
+                      Open in Maps
+                      <ExternalLink className="size-3.5" />
+                    </a>
+                  </div>
 
-                      <div className="grid gap-5 sm:grid-cols-2">
-                        <div>
-                          <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-2">
-                            Phone Number
-                          </label>
-                          <input
-                            type="tel"
-                            value={formData.phone}
-                            onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                            placeholder="+91 98765 43210"
-                            className="w-full rounded-xl border border-stone-300 px-4 py-3 text-sm text-stone-900 outline-none transition focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
-                          />
-                        </div>
-
-                        <div>
-                          <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-2">
-                            Subject *
-                          </label>
-                          <input
-                            type="text"
-                            required
-                            value={formData.subject}
-                            onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                            placeholder="Volunteer inquiry, Donation, etc."
-                            className="w-full rounded-xl border border-stone-300 px-4 py-3 text-sm text-stone-900 outline-none transition focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
-                          />
-                        </div>
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-2">
-                          Your Message *
-                        </label>
-                        <textarea
-                          rows={4}
-                          required
-                          value={formData.message}
-                          onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                          placeholder="How can we help you or how would you like to get involved?"
-                          className="w-full rounded-xl border border-stone-300 px-4 py-3 text-sm text-stone-900 outline-none transition focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
-                        />
-                      </div>
-
-                      <button
-                        type="submit"
-                        className="btn-primary w-full !py-3.5 text-sm font-bold shadow-lg shadow-amber-500/20"
-                      >
-                        <Send className="size-4" />
-                        Send Message
-                      </button>
-                    </form>
-                  )}
+                  <div className="relative flex-1 min-h-[380px] sm:min-h-[460px] w-full bg-stone-100">
+                    <iframe
+                      title="Saraj Foundation Live Location Map"
+                      src={GOOGLE_MAPS_EMBED_URL}
+                      className="h-full w-full min-h-[380px] sm:min-h-[460px] border-0"
+                      loading="lazy"
+                      allowFullScreen
+                      referrerPolicy="no-referrer-when-downgrade"
+                    />
+                  </div>
                 </div>
               </div>
             </div>
