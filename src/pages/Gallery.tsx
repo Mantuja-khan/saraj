@@ -1,19 +1,18 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Navbar } from "@/components/site/Navbar";
 import { Footer } from "@/components/site/Footer";
 import { Camera } from "lucide-react";
-import { galleryCategories } from "@/assets/foundation";
+import { galleryCategories } from "@/assets/gallery";
+import { ImageLightbox } from "@/components/site/ImageLightbox";
 
 const categoryFilterTabs = [
   { id: "all", label: "All" },
-  { id: "vitran", label: "Vitran" },
-  { id: "gau-sewa", label: "Gau Sewa" },
-  { id: "kabutar-sewa", label: "Kabutar Sewa" },
-  { id: "visit", label: "Visit" },
+  ...galleryCategories.map((cat) => ({ id: cat.id, label: cat.name })),
 ];
 
 export default function GalleryPage() {
   const [activeTab, setActiveTab] = useState("all");
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
 
   useEffect(() => {
     document.title = "Photo Gallery — Saraj Foundation";
@@ -23,6 +22,20 @@ export default function GalleryPage() {
     activeTab === "all"
       ? galleryCategories
       : galleryCategories.filter((cat) => cat.id === activeTab);
+
+  // Flattened list of currently displayed images so Prev/Next in popup works seamlessly
+  const allDisplayedImages = useMemo(
+    () => displayedCategories.flatMap((cat) => cat.images),
+    [displayedCategories],
+  );
+
+  const imageIndexById = useMemo(() => {
+    const map = new Map<string, number>();
+    allDisplayedImages.forEach((img, index) => {
+      map.set(img.id, index);
+    });
+    return map;
+  }, [allDisplayedImages]);
 
   return (
     <div className="min-h-screen bg-white">
@@ -45,8 +58,8 @@ export default function GalleryPage() {
             </h1>
 
             <p className="mt-6 text-lg leading-relaxed text-white/80 max-w-2xl mx-auto font-sans">
-              Explore authentic glimpses of our on-ground service initiatives across Vitran, Gau Sewa,
-              Kabutar Sewa, and village visits.
+              Explore authentic glimpses of our on-ground activities and celebrations across every
+              Saraj Foundation initiative.
             </p>
           </div>
         </section>
@@ -59,7 +72,10 @@ export default function GalleryPage() {
               {categoryFilterTabs.map((tab) => (
                 <button
                   key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
+                  onClick={() => {
+                    setActiveTab(tab.id);
+                    setSelectedIndex(null);
+                  }}
                   className={`rounded-full px-5 py-2.5 text-xs sm:text-sm font-semibold tracking-wide transition-all duration-200 ${
                     activeTab === tab.id
                       ? "bg-amber-500 text-white shadow-md shadow-amber-500/25 scale-105"
@@ -71,23 +87,15 @@ export default function GalleryPage() {
               ))}
             </div>
 
-            {/* Category Sections: Name ABOVE, Images BELOW */}
+            {/* Category Sections: Folder Name Heading ABOVE, Natural-Size Images BELOW */}
             <div className="space-y-16 sm:space-y-20">
               {displayedCategories.map((category) => (
-                <div key={category.id} className="scroll-mt-24">
-                  {/* Category Name ABOVE */}
+                <div key={category.id} id={category.id} className="scroll-mt-24">
+                  {/* Category Heading ABOVE */}
                   <div className="border-b border-stone-200 pb-4 mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-                    <div>
-                      <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/20 bg-amber-500/10 px-3.5 py-1 text-xs font-semibold tracking-wide text-amber-700 mb-2">
-                        {category.tag}
-                      </div>
-                      <h2 className="font-cursive text-3xl sm:text-4xl lg:text-5xl font-bold tracking-wide text-[#1c1815]">
-                        {category.name}
-                      </h2>
-                      <p className="mt-1 text-sm sm:text-base leading-relaxed text-stone-600 font-sans max-w-3xl">
-                        {category.description}
-                      </p>
-                    </div>
+                    <h2 className="font-cursive text-3xl sm:text-4xl lg:text-5xl font-bold tracking-wide text-[#1c1815]">
+                      {category.name}
+                    </h2>
 
                     <div className="shrink-0">
                       <span className="rounded-full bg-stone-200/80 px-3.5 py-1 text-xs font-bold text-stone-700">
@@ -96,23 +104,34 @@ export default function GalleryPage() {
                     </div>
                   </div>
 
-                  {/* Their Images BELOW */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
-                    {category.images.map((item, idx) => (
-                      <div
-                        key={`${category.id}-${item.id}-${idx}`}
-                        className="group relative overflow-hidden rounded-none bg-stone-100 border border-stone-200/80 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
-                      >
-                        <div className="relative aspect-[4/3] sm:aspect-[16/11] w-full overflow-hidden">
+                  {/* Category Images BELOW (Masonry layout preserves every image's exact aspect ratio with zero cropping) */}
+                  <div className="columns-1 sm:columns-2 lg:columns-3 gap-5 sm:gap-6 space-y-5 sm:space-y-6">
+                    {category.images.map((item) => {
+                      const flatIndex = imageIndexById.get(item.id) ?? 0;
+                      return (
+                        <div
+                          key={item.id}
+                          onClick={() => setSelectedIndex(flatIndex)}
+                          role="button"
+                          tabIndex={0}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              setSelectedIndex(flatIndex);
+                            }
+                          }}
+                          aria-label={`Open ${item.alt}`}
+                          className="group relative break-inside-avoid overflow-hidden rounded-lg bg-stone-100 border border-stone-200/80 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg cursor-pointer"
+                        >
                           <img
                             src={item.src}
                             alt={item.alt}
                             loading="lazy"
-                            className="h-full w-full object-cover rounded-none transition-transform duration-500 group-hover:scale-105"
+                            className="block w-full h-auto transition-transform duration-500 group-hover:scale-[1.03]"
                           />
                         </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
               ))}
@@ -122,6 +141,13 @@ export default function GalleryPage() {
       </main>
 
       <Footer />
+
+      <ImageLightbox
+        images={allDisplayedImages}
+        currentIndex={selectedIndex}
+        onClose={() => setSelectedIndex(null)}
+        onChangeIndex={setSelectedIndex}
+      />
     </div>
   );
 }

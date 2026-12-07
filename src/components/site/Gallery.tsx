@@ -1,7 +1,8 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
-import { homeGalleryImages } from "@/assets/foundation";
+import { homeGalleryImages } from "@/assets/gallery";
+import { ImageLightbox } from "@/components/site/ImageLightbox";
 
 /** In-page scroll reveal for the gallery strip. */
 export function useInViewReveal() {
@@ -29,6 +30,9 @@ export function useInViewReveal() {
 
 export function Gallery() {
   const ref = useInViewReveal();
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const displayImages = homeGalleryImages.slice(0, 6);
+
   return (
     <section id="gallery" ref={ref} className="bg-brand-cream pb-12 pt-10">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 mb-8 text-center">
@@ -41,22 +45,32 @@ export function Gallery() {
       </div>
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        {/* Exactly 6 images shown on the home page */}
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          {homeGalleryImages.map((t, i) => (
+        {/* Exactly 6 images shown in natural proportions without cropping */}
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6 items-center">
+          {displayImages.map((t, i) => (
             <figure
-              key={`${t.alt}-${i}`}
-              className="reveal group relative aspect-[4/5] overflow-hidden rounded-xl border border-stone-200/80 shadow-sm transition-all duration-300 hover:shadow-md lg:aspect-auto lg:h-52"
+              key={t.id}
+              onClick={() => setSelectedIndex(i)}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  setSelectedIndex(i);
+                }
+              }}
+              aria-label={`View ${t.alt}`}
+              className="reveal group relative overflow-hidden rounded-xl border border-stone-200/80 bg-white shadow-sm transition-all duration-300 hover:shadow-md cursor-pointer"
               style={{ transitionDelay: `${i * 60}ms` }}
             >
               <img
                 src={t.src}
                 alt={t.alt}
                 loading="lazy"
-                className="h-full w-full object-cover rounded-none transition-transform duration-500 group-hover:scale-105"
+                className="block w-full h-auto transition-transform duration-500 group-hover:scale-105"
               />
-              <div className="absolute inset-0 bg-brand-dark/0 transition-colors duration-300 group-hover:bg-brand-dark/20" />
-              <span className="absolute bottom-2 left-2 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-xs opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+              <div className="pointer-events-none absolute inset-0 bg-brand-dark/0 transition-colors duration-300 group-hover:bg-brand-dark/15" />
+              <span className="pointer-events-none absolute bottom-2 left-2 right-2 truncate rounded-full bg-black/65 px-2.5 py-0.5 text-[10px] font-semibold text-white backdrop-blur-xs opacity-0 transition-opacity duration-300 group-hover:opacity-100">
                 {t.category}
               </span>
             </figure>
@@ -73,6 +87,13 @@ export function Gallery() {
           </Link>
         </div>
       </div>
+
+      <ImageLightbox
+        images={displayImages}
+        currentIndex={selectedIndex}
+        onClose={() => setSelectedIndex(null)}
+        onChangeIndex={setSelectedIndex}
+      />
     </section>
   );
 }

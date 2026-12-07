@@ -35,7 +35,6 @@ const slides = [
 
 export function Hero() {
   const [current, setCurrent] = useState(0);
-
   useEffect(() => {
     // Changes image every 4 seconds
     const timer = setInterval(() => {
