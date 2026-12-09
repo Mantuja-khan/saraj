@@ -26,11 +26,9 @@ export function Hero() {
           {/* Gentle dark gradient overlay for optimal text legibility on small screens */}
           <div className="absolute inset-0 bg-gradient-to-b from-stone-950/85 via-stone-950/70 to-stone-950/85" />
         </div>
-
         {/* Desktop scrim only over the text area so the image area has NO dark shading on any screen */}
         <div className="hidden lg:block absolute inset-0 bg-gradient-to-r from-brand-dark/95 via-brand-dark/85 to-transparent lg:w-[58%] pointer-events-none" />
       </div>
-
       <div className="relative z-10 mx-auto grid max-w-7xl lg:min-h-[660px] lg:grid-cols-2">
         {/* Left Column: Heading & CTA */}
         <div className="relative z-10 flex flex-col justify-center px-6 py-16 sm:px-10 lg:py-28 xl:pl-14">

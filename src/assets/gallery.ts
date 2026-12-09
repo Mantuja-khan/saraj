@@ -72,9 +72,9 @@ const specialChildGlob = import.meta.glob(
 
 export const galleryCategories: GalleryCategory[] = [
   {
-    id: "4-cow",
-    name: "4 COW",
-    images: mapGlobToImages(cowGlob, "4 COW"),
+    id: "a-gesture-of-kindness",
+    name: "A Gesture of Kindness",
+    images: mapGlobToImages(cowGlob, "A Gesture of Kindness"),
   },
   {
     id: "4th-anniversary",

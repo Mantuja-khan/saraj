@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { Facebook, Instagram, Mail, MapPin, Phone, Twitter, Youtube } from "lucide-react";
 import { Logo } from "./Logo";
 import { useInViewReveal } from "./Gallery";
+import { VisitorCounter } from "./VisitorCounter";
 
 const quickLinks = [
   { label: "Home", href: "/" },
@@ -105,9 +106,15 @@ export function Footer() {
         </div>
 
         <div className="relative z-10 border-t border-white/10">
-          <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-6 py-6 text-xs text-white/50 sm:flex-row lg:px-8">
-            <p>© 2026 Saraj Foundation. All rights reserved.</p>
-            <p>Made with hope, for every child.</p>
+          <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-6 py-6 text-xs text-white/50 sm:flex-row lg:px-8">
+            <div className="flex flex-col items-center gap-2 sm:flex-row sm:gap-5">
+              <p>© 2026 Saraj Foundation. All rights reserved.</p>
+              <span className="hidden sm:inline text-white/20">•</span>
+              <p>Made with hope, for every child.</p>
+            </div>
+            <div className="sm:ml-auto">
+              <VisitorCounter />
+            </div>
           </div>
         </div>
       </footer>
